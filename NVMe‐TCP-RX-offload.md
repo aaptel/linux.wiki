@@ -1,4 +1,4 @@
-This page describes how to setup and use Nvidia NVMe-TCP RX offload on Ubuntu. For other Linux distributions, some package names and file paths might be different but the procedure should be identical.
+This page describes how to setup and use Nvidia NVMe-TCP RX offload on Ubuntu 22.04 LTS. For other Linux distributions, some package names and file paths might be different but the procedure should be identical.
 
 # Kernel setup
 
@@ -32,6 +32,8 @@ At the end of these command, an extra kernel will be added to the list of kernel
 The name of this new entry will be printed by the command above. It should be **`6.7.0-rc8-rx-offload`**.
 Make sure you are not using MOFED for the mlx5 drivers.
 
+You must now reboot the system and select the new kernel in GRUB boot menu.
+
 # Enablement
 
 We will assume that we have a ConnectX7 NIC connected and use it via the interface named **ens1f0np0** (`$iface`).
@@ -62,13 +64,16 @@ Make sure no nvme-tcp drives are connected, then reload the driver with the righ
 This whole section is optional but highly recommended as it can double your bandwidth if followed properly.
 These instructions are also valid for regular non-offloaded kernels.
 
-For best performance, your NIC should be physically connected to your system on NUMA node 0.
+* For best performance, your NIC should be physically connected to your system on NUMA node 0.
 You can check the current NUMA node with `mst status -v`:
 
     # mst status -v | grep $iface
     ConnectX7(rev:0)        NA       2b:00.0   mlx5_2          net-ens1f0np0                           0 (<=== NUMA 0)
 
-Use a number of NIC combined queue, and nvme-tcp queue less or equal to the number of CPU in NUMA node 0.
+The NUMA node assigned to you NIC is a result of which PCI slot it is plugged in.
+
+* The number of the NIC combined queues, and nvme-tcp queue should be less or equal to the number of CPU in NUMA node 0.
+
 You can use `lscpu` to see your system CPU topology.
 For example, on a test system:
 
@@ -88,7 +93,7 @@ Let's use 8 for this example.
 # Usage
 ## Connecting the drive
 
-You can now connect the nvme-tcp drive. If the nvme-tcp module was loaded with``ddp_offload=1` and the mlx driver has the offload capabilities set, connecting any new drive will use the offload. We use 8 IO queues in this example (see the notes regarding the number of queues in the previous section).
+You can now connect the nvme-tcp drive. If the nvme-tcp module was loaded with `ddp_offload=1` and the mlx driver has the offload capabilities set, connecting any new drive will use the offload. We use 8 IO queues in this example (see the notes regarding the number of queues in the previous section).
 
     sudo nvme connect -t tcp -a 33.1.1.2 -s 4420 -n testnqn0 --data-digest --nr-io-queues 8
 
@@ -110,6 +115,8 @@ sudo ./tools/net/ynl/cli.py --spec ./Documentation/netlink/specs/ulp_ddp.yaml --
  'rx-nvme-tcp-sk-del': 0,
  'rx-nvme-tcp-teardown': 9}
 ```
+
+If you get any errors regarding the interface, make sure the interface index (`$idx`) is correct. This index will change at each reboot and each time the mlx drivers are reloaded.
 
 ## Running test IO
 
