@@ -15,13 +15,20 @@ Use your current kernel as a starting config, enable a couple of options, compil
 
     # make sure you are on the right branch
     git checkout rx-purestorage
+
+    # copy running kernel config
     cp /boot/config-$(uname -r) .config    
 
-    # we don't use these
+    # we don't use these options
     sed -e 's/^CONFIG_SYSTEM_TRUSTED_KEYS.*/CONFIG_SYSTEM_TRUSTED_KEYS=""/' -i .config
     sed -e 's/^CONFIG_SYSTEM_REVOCATION_KEYS.*/CONFIG_SYSTEM_REVOCATION_KEYS=""/' -i .config
+    # enable options required by the offload and set a custom kernel name
     ./scripts/config  -e ULP_DDP -e MLX5_EN_NVMEOTCP --set-str LOCALVERSION "-rx-offload"
+
+    # regen the config
     make olddefconfig
+
+    # build & install the kernel
     make -j$(nproc)
     sudo make -j$(nproc) modules_install
     sudo make -j$(nproc) install
