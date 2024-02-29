@@ -35,7 +35,7 @@ Use your current kernel as a starting config, enable a couple of options, compil
     sudo sync
     echo "Reboot and select kernel:" $(make kernelrelease)"
 
-At the end of these command, an extra kernel will be added to the list of kernel in the GRUB boot menu.
+After running these commands, an extra kernel will be added to the list of kernel in the GRUB boot menu.
 The name of this new entry will be printed by the command above. It should be **`6.7.0-rc8-rx-offload`**.
 Make sure you are not using MOFED for the mlx5 drivers.
 
@@ -135,7 +135,7 @@ If you get any errors regarding the interface, make sure the interface index (`$
 
 We can use `fio` to simulate some traffic. Make sure the path to the nvme drive matches your system.
 In this example we used 8 queues, consequently we use 8 jobs pinned to CPU 0-7.
-The command will 512k read IOs at random offsets with a queue depth of 128 (concurrent reads) from each of the 8 first CPUs.
+The command will issue 512k read IOs at random offsets with a queue depth of 128 (concurrent reads) from each of the 8 first CPUs.
 
 ```
 fio --cpus_allowed_policy=split --cpus_allowed=0-7 --numjobs=8 \
