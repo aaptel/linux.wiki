@@ -64,7 +64,11 @@ Make sure no nvme-tcp drives are connected, then reload the driver with the righ
 This whole section is optional but highly recommended as it can double your bandwidth if followed properly.
 These instructions are also valid for regular non-offloaded kernels.
 
-* For best performance, your NIC should be physically connected to your system on NUMA node 0.
+The point of these optimizations is to align the different stacks (userspace, block layer, nvme, network driver) so that all the work done on one CPU stays on that CPU. This avoids costly context switches and CPU migrations.
+
+## NUMA node
+
+For best performance, your NIC should be physically connected to your system on NUMA node 0.
 You can check the current NUMA node with `mst status -v`:
 
     # mst status -v | grep $iface
@@ -72,7 +76,9 @@ You can check the current NUMA node with `mst status -v`:
 
 The NUMA node assigned to you NIC is a result of which PCI slot it is plugged in.
 
-* The number of the NIC combined queues, and nvme-tcp queue should be less or equal to the number of CPU in NUMA node 0.
+## Number of queues
+
+The number of the NIC combined queues, and nvme-tcp queue should be less or equal to the number of CPU in NUMA node 0.
 
 You can use `lscpu` to see your system CPU topology.
 For example, on a test system:
