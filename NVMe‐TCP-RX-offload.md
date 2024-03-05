@@ -1,4 +1,4 @@
-This page describes how to setup and use Nvidia NVMe-TCP RX offload on Ubuntu 22.04 LTS. For other Linux distributions, some package names and file paths might be different but the procedure should be identical.
+This page describes how to enable the Nvidia NVMe-TCP RX offload on Ubuntu 22.04 LTS. For other Linux distributions, some package names and file paths might be different but the procedure should be identical.
 
 # Kernel setup
 
@@ -61,26 +61,25 @@ The last command should simply print back `{"wanted":3, "active":3, ...}`.
     
 ## nvme-tcp driver
 
-Make sure no nvme-tcp drives are connected, then reload the driver with the right parameter.
+Make sure no nvme-tcp drives are connected, then reload the driver with the following parameter:
 
     sudo modprobe -r nvme-tcp
     sudo modprobe nvme-tcp ddp_offload=1
 
 # Best performance configuration
 
-This whole section is optional but highly recommended as it can double your bandwidth if followed properly.
+This whole section is optional but highly recommended.
 These instructions are also valid for regular non-offloaded kernels.
 
 The point of these optimizations is to align the different stacks (userspace, block layer, nvme, network driver) so that all the work done on one CPU stays on that CPU. This avoids costly context switches and CPU migrations.
 
 ## NUMA node
 
-For best performance, your NIC should be physically connected to your system to a PCI slot associated with NUMA node 0.
-You can check the current NUMA node with `lspci -v`:
+For best performance, your NIC should be physically connected to your system on NUMA node 0.
+You can check the current NUMA node with `mst status -v`:
 
-    # lspci -v | perl -nE '($i,$n)=($1,$2) if /^([0-9a-f]\S+) .+?: (.+)/; print "$i NUMA=$1 $n\n" if /Flags:.+NUMA node (\d+)/ && $n; $i=$n="" if !$_;'| grep -i -e nvidia -e mellan
-    2b:00.0 NUMA=0 Mellanox Technologies MT2910 Family [ConnectX-7]
-    2b:00.1 NUMA=0 Mellanox Technologies MT2910 Family [ConnectX-7]
+    # mst status -v | grep $iface
+    ConnectX7(rev:0)        NA       2b:00.0   mlx5_2          net-ens1f0np0                           0 (<=== NUMA 0)
 
 The NUMA node assigned to you NIC is a result of which PCI slot it is plugged in.
 
@@ -98,7 +97,7 @@ NUMA node0 CPU(s):                  0-23,48-71
 NUMA node1 CPU(s):                  24-47,72-95
 ```
 
-Using up to 23 queues will yield the best performance, with diminishing returns.
+For the above case, using up to 23 queues will yield the best performance, with diminishing returns.
 Let's use 8 for this example.
 
     # set NIC combined queue
