@@ -75,11 +75,12 @@ The point of these optimizations is to align the different stacks (userspace, bl
 
 ## NUMA node
 
-For best performance, your NIC should be physically connected to your system on NUMA node 0.
-You can check the current NUMA node with `mst status -v`:
+For best performance, your NIC should be physically connected to your system to a PCI slot associated with NUMA node 0.
+You can check the current NUMA node with `lspci -v`:
 
-    # mst status -v | grep $iface
-    ConnectX7(rev:0)        NA       2b:00.0   mlx5_2          net-ens1f0np0                           0 (<=== NUMA 0)
+    # lspci -v | perl -nE '($i,$n)=($1,$2) if /^([0-9a-f]\S+) .+?: (.+)/; print "$i NUMA=$1 $n\n" if /Flags:.+NUMA node (\d+)/ && $n; $i=$n="" if !$_;'| grep -i -e nvidia -e mellan
+    2b:00.0 NUMA=0 Mellanox Technologies MT2910 Family [ConnectX-7]
+    2b:00.1 NUMA=0 Mellanox Technologies MT2910 Family [ConnectX-7]
 
 The NUMA node assigned to you NIC is a result of which PCI slot it is plugged in.
 
