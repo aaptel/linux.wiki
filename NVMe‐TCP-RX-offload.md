@@ -80,6 +80,7 @@ Make sure no nvme-tcp drives are connected, then reload the driver with the foll
     sudo modprobe nvme-tcp ddp_offload=1
     # Check its state, should be: "Y"
     cat /sys/module/nvme_tcp/parameters/ddp_offload
+    > Y
 
 # Best performance configuration
 
