@@ -8,8 +8,8 @@ Some of the packages you will need:
 
 Clone this repo and checkout the `rx-purestorage` branch.
 
-    git clone --branch rx-purestorage https://github.com/aaptel/linux.git
-    cd linux
+    git clone --branch rx-purestorage https://github.com/aaptel/linux.git nvme-offload-rx-purestorage 
+    cd nvme-offload-rx-purestorage
 
 Use your current kernel as a starting config, enable a couple of options, compile and install.
 
@@ -47,13 +47,20 @@ We will assume that we have a ConnectX7 NIC connected and use it via the interfa
 Make sure to update the commands below with your own interface name.
 
 ## mlx driver
+    # Discover NIC PCI address
+    lspci -d 15b3:
 
+    # Discover NIC's interface name
+    ls -1 /sys/bus/pci/devices/0000:{PCI_ADDRESS}/net/
     iface=ens1f0np0
     sudo ethtool --set-priv-flags $iface rx_cqe_compress off
     # NIC interface number
     idx=$(ip a show $iface | perl -nE 'say $1 if /^(\d+):/')
     # go back to the linux git repo
-    cd linux
+    cd nvme-offload-rx-purestorage
+    # Check that kernel is able to activate offload, "hw" should be equal to 3. Example of output: {'active': 0, 'hw': 3, 'ifindex': YOUR_INTERFACE_INDEX}
+    sudo ./tools/net/ynl/cli.py --spec ./Documentation/netlink/specs/ulp_ddp.yaml --do caps-get --json '{"ifindex": $idx}'
+
     # enable offload capability on the device
     sudo ./tools/net/ynl/cli.py --spec ./Documentation/netlink/specs/ulp_ddp.yaml --do caps-set --json '{"ifindex": '$idx', "wanted":3, "wanted_mask":3}'
 
@@ -65,6 +72,8 @@ Make sure no nvme-tcp drives are connected, then reload the driver with the foll
 
     sudo modprobe -r nvme-tcp
     sudo modprobe nvme-tcp ddp_offload=1
+    # Check its state, should be: "Y"
+    cat /sys/module/nvme_tcp/parameters/ddp_offload
 
 # Best performance configuration
 
