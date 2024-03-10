@@ -8,13 +8,13 @@ Some of the packages you will need:
 
 Clone this repo and checkout the `rx-purestorage` branch.
 
-    git clone --branch rx-purestorage https://github.com/aaptel/linux.git nvme-offload-rx-purestorage 
+    git clone --single-branch --depth=1 --branch rx-purestorage https://github.com/aaptel/linux.git nvme-offload-rx-purestorage
     cd nvme-offload-rx-purestorage
 
 Use your current kernel as a starting config, enable a couple of options, compile and install.
 
-    # make sure you are on the right branch
-    git checkout rx-purestorage
+    # make sure you are on the right branch "rx-purestorage"
+    git branch -v
 
     # copy running kernel config
     cp /boot/config-$(uname -r) .config    
