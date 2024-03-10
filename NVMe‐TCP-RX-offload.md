@@ -28,6 +28,11 @@ Use your current kernel as a starting config, enable a couple of options, compil
     # regen the config
     make olddefconfig
 
+    # Make sure, that kernel will be compiled with the required option
+    grep 'CONFIG_ULP_DDP\|CONFIG_MLX5_EN_NVMEOTCP' .config
+    > CONFIG_ULP_DDP=y
+    > CONFIG_MLX5_EN_NVMEOTCP=y
+
     # build & install the kernel
     make -j$(nproc)
     sudo make -j$(nproc) modules_install
@@ -52,6 +57,7 @@ Make sure to update the commands below with your own interface name.
 
     # Discover NIC's interface name
     ls -1 /sys/bus/pci/devices/0000:{PCI_ADDRESS}/net/
+
     iface=ens1f0np0
     sudo ethtool --set-priv-flags $iface rx_cqe_compress off
     # NIC interface number
