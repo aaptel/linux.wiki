@@ -118,6 +118,8 @@ Let's use 8 for this example.
 
     # set NIC combined queue
     sudo ethtool -L $iface combined 8
+    # check current settings
+    sudo ethtool -l $iface
 
 # Usage
 ## Connecting the drive
